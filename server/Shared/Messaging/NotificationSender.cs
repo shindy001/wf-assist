@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.SignalR;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.AspNetCore.SignalR;
 
 namespace WfAssist.Shared.Messaging;
 
@@ -9,24 +7,10 @@ public interface INotificationSender
 	Task Send(Notification message);
 }
 
-internal sealed class NotificationSender(IHubContext<MessageHub> clientMessageHub) : INotificationSender
+internal sealed class NotificationSender(IHubContext<MessageHub> messageHub) : INotificationSender
 {
 	public async Task Send(Notification message)
 	{
-		await clientMessageHub.Clients.All.SendAsync(message.GetType().Name, message);
-	}
-}
-
-public static class MessagingExtensions
-{
-	public static void AddMessaging(this IServiceCollection services)
-	{
-		services.AddSignalR();
-		services.AddTransient<INotificationSender, NotificationSender>();
-	}
-
-	public static void UseMessaging(this WebApplication app, string websocketRoute = Constants.ApiWebSocketRoute)
-	{
-		app.MapHub<MessageHub>(websocketRoute);
+		await messageHub.Clients.All.SendAsync(message.GetType().Name, message);
 	}
 }
