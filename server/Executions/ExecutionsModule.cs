@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WfAssist.Executions.Api;
+using WfAssist.Executions.Api.Features;
 using WfAssist.Executions.Contracts;
 using WfAssist.Executions.Infrastructure;
 using WfAssist.Shared;
+using WfAssist.Shared.Messaging;
 
 namespace WfAssist.Executions;
 
@@ -21,6 +23,7 @@ public static class ExecutionsModule
         });
 
         services.AddScoped<IExecutionsFacade, ExecutionsFacade>();
+        services.AddScoped<IRpcHandler, GetWorkflowExecutionsRpc>();
     }
 
     public static void MapExecutions(this WebApplication app)
