@@ -9,7 +9,7 @@ export default defineConfig({
   build: {
     target: "esnext",
     sourcemap: 'inline',
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         entryFileNames: "[name].js",
         assetFileNames: "[name][extname]",
