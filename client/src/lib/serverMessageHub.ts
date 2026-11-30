@@ -20,9 +20,11 @@ export async function connectToMessageHub() {
   }
 }
 
-connection.on(
-  "WorkflowExecutionStarted",
-  (message: WorkflowExecutionStarted) => {
+export async function invokeHubRpc<T = any>(request: { method: string, data?: {} }): Promise<T> {
+  return await connection.invoke<T>("ReceiveMessage", request);
+}
+
+connection.on("WorkflowExecutionStarted",  (message: WorkflowExecutionStarted) => {
     toast.info("WorkflowExecutionStarted", {
       description: `Name: ${message.workflowName}`,
     });
@@ -38,3 +40,7 @@ connection.on("WorkflowExecutionEnded", (message: WorkflowExecutionEnded) => {
 connection.onclose(async () => {
   await connectToMessageHub();
 });
+
+export async function getWorkflowExecutions(): Promise<string> {
+  return await invokeHubRpc<string>({ "method": "GetWorkflowExecutionsQuery" });
+}
