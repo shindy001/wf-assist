@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi;
@@ -56,7 +55,11 @@ public static class WfAssistApp
     internal static void ConfigureWfAssistAppBuilder(this WebApplicationBuilder builder)
     {
         Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+#if DEBUG
             .MinimumLevel.Override("Microsoft.EntityFrameworkCore.Database.Command", LogEventLevel.Warning)
+            .MinimumLevel.Override("Microsoft.AspNetCore.SignalR", LogEventLevel.Debug)
+#endif
             .WriteTo.Console()
             .CreateLogger();
 
