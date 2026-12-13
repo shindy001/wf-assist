@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WfAssist.Shared;
+using WfAssist.Shared.Messaging;
 using WfAssist.Workflows.Api;
 using WfAssist.Workflows.Core.Runtime;
 using WfAssist.Workflows.Core.Runtime.NodeProcessors;
@@ -31,6 +32,7 @@ public static class WorkflowsModule
 
         services.AddScoped<WorkflowExecutor>();
         services.AddScoped<ExecutionManager>();
+        services.RegisterRpcHandlersFromAssembly(typeof(WorkflowsModule).Assembly);
 
         services.AddHostedService<ExecutionBackgroundService>();
     }

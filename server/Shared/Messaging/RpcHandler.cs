@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace WfAssist.Shared.Messaging;
 
@@ -31,5 +32,17 @@ public abstract class RpcHandler<TRequest> : IRpcHandler
 				$"Failed to deserialize request to {typeof(TRequest).Name}.");
 
 		return Handle(typedRequest);
+	}
+}
+
+public static class RpcHandlerExtensions
+{
+	public static void RegisterRpcHandlersFromAssembly(this IServiceCollection services, Assembly assembly)
+	{
+		services.Scan(scan => scan
+			.FromAssemblies(assembly)
+			.AddClasses(classes => classes.AssignableTo<IRpcHandler>(), publicOnly: false)
+			.As<IRpcHandler>()
+			.WithScopedLifetime());
 	}
 }

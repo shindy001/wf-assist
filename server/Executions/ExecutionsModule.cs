@@ -23,7 +23,7 @@ public static class ExecutionsModule
         });
 
         services.AddScoped<IExecutionsFacade, ExecutionsFacade>();
-        services.AddScoped<IRpcHandler, GetWorkflowExecutionsRpc>();
+        services.RegisterRpcHandlersFromAssembly(typeof(ExecutionsModule).Assembly);
     }
 
     public static void MapExecutions(this WebApplication app)
