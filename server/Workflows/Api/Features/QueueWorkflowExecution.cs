@@ -1,15 +1,29 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using OneOf;
 using OneOf.Types;
 using WfAssist.Executions.Contracts;
 using WfAssist.Shared;
 using WfAssist.Shared.CQRS;
+using WfAssist.Shared.Messaging;
 using WfAssist.Workflows.Infrastructure;
 
 namespace WfAssist.Workflows.Api.Features;
+
+internal class QueueWorkflowExecutionRpc([FromServices] ICommandDispatcher commandDispatcher) : RpcHandler<QueueWorkflowExecutionCommand>
+{
+    public override async Task<object?> Handle(QueueWorkflowExecutionCommand command)
+    {
+        var result = await commandDispatcher.Dispatch(command);
+
+        return result.Match<object>(
+            executionId => executionId.Value,
+            notFoundError => notFoundError);
+    }
+}
 
 internal static class QueueWorkflowExecution
 {
