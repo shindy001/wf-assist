@@ -1,13 +1,25 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using WfAssist.Shared;
 using WfAssist.Shared.CQRS;
+using WfAssist.Shared.Messaging;
 using WfAssist.Workflows.Api.Dtos;
 using WfAssist.Workflows.Api.Mappers;
 using WfAssist.Workflows.Core.Models;
 
 namespace WfAssist.Workflows.Api.Features;
+
+internal class CreateWorkflowRpc([FromServices] ICommandDispatcher commandDispatcher) : RpcHandler<CreateWorkflowCommand>
+{
+    public override async Task<object?> Handle(CreateWorkflowCommand command)
+    {
+        var newId = await commandDispatcher.Dispatch(command);
+
+        return newId;
+    }
+}
 
 internal static class Create
 {
