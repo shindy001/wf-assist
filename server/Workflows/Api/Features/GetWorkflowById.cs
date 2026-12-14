@@ -2,15 +2,29 @@ using OneOf;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using WfAssist.Shared;
 using WfAssist.Shared.CQRS;
+using WfAssist.Shared.Messaging;
 using WfAssist.Workflows.Api.Dtos;
 using WfAssist.Workflows.Api.Mappers;
 using WfAssist.Workflows.Core.Models;
 using WfAssist.Workflows.Infrastructure;
 
 namespace WfAssist.Workflows.Api.Features;
+
+internal class GetWorkflowByIdRpc([FromServices] IQueryDispatcher queryDispatcher) : RpcHandler<GetWorkflowByIdQuery>
+{
+    public override async Task<object?> Handle(GetWorkflowByIdQuery query)
+    {
+        var result = await queryDispatcher.Dispatch(query);
+
+        return result.Match<object>(
+            workflow => workflow.ToDto(),
+            notFoundError => notFoundError);
+    }
+}
 
 internal static class GetWorkflowById
 {
