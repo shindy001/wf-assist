@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using WfAssist.Shared.Serialization;
 
 namespace WfAssist.Shared.Messaging;
 
@@ -28,7 +29,7 @@ public abstract class RpcHandler<TRequest> : IRpcHandler
 
 		var typedRequest = request is null
 			? Activator.CreateInstance<TRequest>()
-			: request.Value.Deserialize<TRequest>() ?? throw new ArgumentException(
+			: request.Value.Deserialize<TRequest>(JsonDefaults.SerializerOptions) ?? throw new ArgumentException(
 				$"Failed to deserialize request to {typeof(TRequest).Name}.");
 
 		return Handle(typedRequest);

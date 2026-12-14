@@ -14,6 +14,7 @@ using WfAssist.Executions;
 using WfAssist.Shared;
 using WfAssist.Shared.CQRS;
 using WfAssist.Shared.Messaging;
+using WfAssist.Shared.Serialization;
 using WfAssist.Workflows;
 
 namespace WfAssistServerBootstrapper;
@@ -65,15 +66,7 @@ public static class WfAssistApp
 
         builder.Services.AddSerilog();
         builder.Services.AddProblemDetails();
-        builder.Services.Configure<JsonOptions>(options =>
-        {
-            options.SerializerOptions.AllowOutOfOrderMetadataProperties = true;
-            options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-            options.SerializerOptions.PropertyNameCaseInsensitive = true;
-            options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
-            options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict; // do not allow Quoted numbers (JSON strings for number properties)
-            options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
-        });
+        builder.Services.Configure<JsonOptions>(options => JsonDefaults.Configure(options));
 
         builder.Services.AddOpenApi(opt =>
         {
