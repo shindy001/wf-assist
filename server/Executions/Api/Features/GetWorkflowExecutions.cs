@@ -14,18 +14,11 @@ using WfAssist.Shared.Messaging;
 
 namespace WfAssist.Executions.Api.Features;
 
-internal class GetWorkflowExecutionsRpc : RpcHandler<GetWorkflowExecutionsQuery>
+internal class GetWorkflowExecutionsRpc([FromServices] IQueryDispatcher queryDispatcher) : RpcHandler<GetWorkflowExecutionsQuery>
 {
-    private readonly IQueryDispatcher _queryDispatcher;
-
-    public GetWorkflowExecutionsRpc([FromServices] IQueryDispatcher queryDispatcher)
+    public override async Task<object?> Handle(GetWorkflowExecutionsQuery query)
     {
-        _queryDispatcher = queryDispatcher;
-    }
-
-    public override async Task<object?> Handle(GetWorkflowExecutionsQuery request)
-    {
-        var executions = await _queryDispatcher.Dispatch(new GetWorkflowExecutionsQuery());
+        var executions = await queryDispatcher.Dispatch(query);
         var response = executions.Select(x => new WorkflowExecutionDto
         {
             Id = x.Id,
