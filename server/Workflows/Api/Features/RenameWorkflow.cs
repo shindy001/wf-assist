@@ -1,14 +1,28 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using OneOf;
 using OneOf.Types;
 using WfAssist.Shared;
 using WfAssist.Shared.CQRS;
+using WfAssist.Shared.Messaging;
 using WfAssist.Workflows.Core.Models;
 
 namespace WfAssist.Workflows.Api.Features;
+
+internal class RenameWorkflowRpc([FromServices] ICommandDispatcher commandDispatcher) : RpcHandler<RenameWorkflowCommand>
+{
+    public override async Task<object?> Handle(RenameWorkflowCommand command)
+    {
+        var result = await commandDispatcher.Dispatch(command);
+
+        return result.Match<object?>(
+            noContent => null,
+            notFoundError => notFoundError.Message);
+    }
+}
 
 internal static class RenameWorkflow
 {
