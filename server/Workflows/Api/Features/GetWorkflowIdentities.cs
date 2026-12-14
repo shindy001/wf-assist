@@ -1,14 +1,24 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using WfAssist.Shared.CQRS;
+using WfAssist.Shared.Messaging;
 using WfAssist.Workflows.Api.Dtos;
 using WfAssist.Workflows.Api.Mappers;
 using WfAssist.Workflows.Core.Models;
 using WfAssist.Workflows.Infrastructure;
 
 namespace WfAssist.Workflows.Api.Features;
+
+internal class GetWorkflowIdentitiesRpc([FromServices] IQueryDispatcher queryDispatcher) : RpcHandler<GetWorkflowIdentitiesQuery>
+{
+    public override async Task<object?> Handle(GetWorkflowIdentitiesQuery query)
+    {
+        return await queryDispatcher.Dispatch(query);
+    }
+}
 
 internal static class GetIdentities
 {
