@@ -1,12 +1,24 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using OneOf.Types;
 using WfAssist.Shared;
 using WfAssist.Shared.CQRS;
+using WfAssist.Shared.Messaging;
 using WfAssist.Workflows.Core.Models;
 
 namespace WfAssist.Workflows.Api.Features;
+
+internal class DeleteWorkflowRpc([FromServices] ICommandDispatcher commandDispatcher) : RpcHandler<DeleteWorkflowCommand>
+{
+    public override async Task<object?> Handle(DeleteWorkflowCommand command)
+    {
+        await commandDispatcher.Dispatch(command);
+
+        return null;
+    }
+}
 
 internal static class Delete
 {
